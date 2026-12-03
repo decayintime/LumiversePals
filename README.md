@@ -14,9 +14,13 @@ A small animated animal sits on top of your chat box, follows your cursor as you
 - Frontend only: needs **no permissions**, never sends anything anywhere
 
 ## Install (works on a phone)
-1. Download `puppys-pals-lumiverse.zip`.
-2. In Lumiverse open the **Extensions** (Spindle) panel and use **Import Local** / import ZIP.
-3. Enable **Puppy's Pals**, then open the paw tab to pick a pet.
+1. Copy this link:
+   ```
+   https://github.com/decayintime/LumiversePals.git
+   ```
+2. In Lumiverse, open the **Extensions** (Spindle) panel.
+3. Choose to install an extension, paste the link and install.
+4. Enable **Puppy's Pals**, then open the paw tab to pick a pet.
 
 ## Changes from the original
 - Rebuilt on Lumiverse's extension system (Spindle) instead of a Chrome/Firefox extension.
