@@ -9,9 +9,8 @@ const SKINS = __SKINS__;
 const SOUNDS = __SOUNDS__;
 
 const STORE_KEY = 'puppys_pals_lumiverse_settings_v1';
-const DEFAULTS = { enabled: true, skin: 'classic', size: 64, gap: 4, soundEnabled: false, sound: SOUNDS[0].id, volume: 50 };
+const DEFAULTS = { enabled: true, skin: 'classic', size: 64, gap: 4, pawTime: 110, soundEnabled: false, sound: SOUNDS[0].id, volume: 50 };
 const TYPING_INPUT = new Set(['insertText', 'insertCompositionText', 'insertReplacementText', 'insertLineBreak', 'deleteContentBackward', 'deleteContentForward', 'deleteWordBackward', 'deleteWordForward']);
-const PAW_TIME = 110, REST_AFTER = 220; // ms
 const BLOCKED = '[role="dialog"], dialog, [aria-modal="true"], [role="search"]';
 const MIRRORED = ['direction', 'fontFamily', 'fontSize', 'fontWeight', 'fontStyle', 'fontVariant', 'lineHeight', 'letterSpacing', 'textTransform', 'textIndent', 'textAlign', 'tabSize', 'paddingTop', 'paddingRight', 'paddingBottom', 'paddingLeft', 'borderTopWidth', 'borderRightWidth', 'borderBottomWidth', 'borderLeftWidth'];
 const ICON = '<svg viewBox="0 0 24 24" fill="currentColor"><ellipse cx="12" cy="16.5" rx="5" ry="4"/><circle cx="5.5" cy="11" r="2.2"/><circle cx="9.5" cy="6.5" r="2.2"/><circle cx="14.5" cy="6.5" r="2.2"/><circle cx="18.5" cy="11" r="2.2"/></svg>';
@@ -112,6 +111,7 @@ function normalize(v) {
     skin: allSkins().some(s => s.id === v.skin) ? v.skin : DEFAULTS.skin,
     size: clamp(v.size, DEFAULTS.size, 32, 112),
     gap: clamp(v.gap, DEFAULTS.gap, -24, 160),
+    pawTime: clamp(v.pawTime, DEFAULTS.pawTime, 80, 500),
     soundEnabled: typeof v.soundEnabled === 'boolean' ? v.soundEnabled : DEFAULTS.soundEnabled,
     sound: SOUNDS.some(s => s.id === v.sound) ? v.sound : DEFAULTS.sound,
     volume: clamp(v.volume, DEFAULTS.volume, 0, 100)
@@ -262,8 +262,8 @@ export function setup(ctx) {
   }
   function step() {
     const now = performance.now();
-    if (now - lastKey > REST_AFTER) { paws = 0; setPose(0); return; }
-    if (now - lastFlip >= PAW_TIME) flip(now);
+    if (now - lastKey > settings.pawTime + 110) { paws = 0; setPose(0); return; }
+    if (now - lastFlip >= settings.pawTime) flip(now);
     paws = requestAnimationFrame(step);
   }
   function tap() {
@@ -468,6 +468,7 @@ export function setup(ctx) {
       el('div', { class: 'pp-hint', text: 'PNG, JPEG or WebP, up to 5 MB each. Transparent PNGs look best. Keep the pet the same size and position in all three poses. Images stay on this device.' })
     ])),
     section('Size and position', sliderRow('Size', 'size', 32, 112, 'px'), sliderRow('Height gap', 'gap', -24, 160, 'px')),
+    section('Pat animation', sliderRow('Paw delay', 'pawTime', 80, 500, 'ms'), el('div', { class: 'pp-hint', text: 'How long each paw stays down. Higher is slower. Default is 110.' })),
     section('Typing sound', toggleRow('Play sound', 'soundEnabled'), el('div', { class: 'pp-row' }, [select]), sliderRow('Volume', 'volume', 0, 100, '%')),
     credit
   ]));
