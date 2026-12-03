@@ -8,6 +8,7 @@ A small animated animal sits on top of your chat box, follows your cursor as you
 ## What it does
 - 11 pets: Samoyed, Black Cat, Brown Poodle, Red Fox, White Fox, Kitsune Fox, Hamster, Red Panda, Orange Tiger, Reticulated Python, Blue Shark
 - Size and height adjustment (drag the slider or type an exact number)
+- Adjustable pat speed (higher paw delay = slower pats)
 - Custom pets: add your own with an idle, left paw and right paw image, save as many as you like
 - Optional typing sounds (3 built in) with volume
 - Settings live in a **Puppy's Pals** tab in the Lumiverse sidebar (paw icon, or search "pals" in the command palette)
