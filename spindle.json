@@ -1,0 +1,11 @@
+{
+  "version": "1.0.0",
+  "name": "Puppy's Pals",
+  "identifier": "puppys_pals",
+  "author": "Puppywastaken (original) / @ouroborost (Lumiverse port)",
+  "github": "https://github.com/YOUR-USERNAME/puppys-pals-lumiverse",
+  "homepage": "https://github.com/PuppyWasTaken/Puppys-JanitorAI-Chat-Pets",
+  "description": "A tiny animal that follows your cursor and animates as you type in the chat box. Lumiverse port of Puppy's Pals by Puppywastaken.",
+  "permissions": [],
+  "entry_frontend": "dist/frontend.js"
+}
