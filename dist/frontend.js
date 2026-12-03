@@ -11,7 +11,7 @@ const SOUNDS = [{"id": "sound-mechanical-keyboard-1", "name": "Mechanical Keyboa
 const STORE_KEY = 'puppys_pals_lumiverse_settings_v1';
 const DEFAULTS = { enabled: true, skin: 'classic', size: 64, gap: 4, soundEnabled: false, sound: SOUNDS[0].id, volume: 50 };
 const TYPING_INPUT = new Set(['insertText', 'insertCompositionText', 'insertReplacementText', 'insertLineBreak', 'deleteContentBackward', 'deleteContentForward', 'deleteWordBackward', 'deleteWordForward']);
-const TAP_GAP = 30; // ms
+const TAP_GAP = 80; // ms: shortest time one paw stays down before switching
 const BLOCKED = '[role="dialog"], dialog, [aria-modal="true"], [role="search"]';
 const MIRRORED = ['direction', 'fontFamily', 'fontSize', 'fontWeight', 'fontStyle', 'fontVariant', 'lineHeight', 'letterSpacing', 'textTransform', 'textIndent', 'textAlign', 'tabSize', 'paddingTop', 'paddingRight', 'paddingBottom', 'paddingLeft', 'borderTopWidth', 'borderRightWidth', 'borderBottomWidth', 'borderLeftWidth'];
 const ICON = '<svg viewBox="0 0 24 24" fill="currentColor"><ellipse cx="12" cy="16.5" rx="5" ry="4"/><circle cx="5.5" cy="11" r="2.2"/><circle cx="9.5" cy="6.5" r="2.2"/><circle cx="14.5" cy="6.5" r="2.2"/><circle cx="18.5" cy="11" r="2.2"/></svg>';
