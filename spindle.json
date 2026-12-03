@@ -1,8 +1,8 @@
 {
-  "version": "1.1.0",
+  "version": "1.1.2",
   "name": "Puppy's Pals",
   "identifier": "puppys_pals",
-  "author": "Puppywastaken (original) / decayintime (Lumiverse port)",
+  "author": "Puppywastaken (original) / Decayintime (Lumiverse port)",
   "github": "https://github.com/decayintime/puppys-pals-lumiverse",
   "homepage": "https://github.com/PuppyWasTaken/Puppys-JanitorAI-Chat-Pets",
   "description": "A tiny animal that follows your cursor and animates as you type in the chat box. Lumiverse port of Puppy's Pals by Puppywastaken.",
