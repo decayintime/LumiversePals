@@ -11,6 +11,7 @@ const SOUNDS = [{"id": "sound-mechanical-keyboard-1", "name": "Mechanical Keyboa
 const STORE_KEY = 'puppys_pals_lumiverse_settings_v1';
 const DEFAULTS = { enabled: true, skin: 'classic', size: 64, gap: 4, soundEnabled: false, sound: SOUNDS[0].id, volume: 50 };
 const TYPING_INPUT = new Set(['insertText', 'insertCompositionText', 'insertReplacementText', 'insertLineBreak', 'deleteContentBackward', 'deleteContentForward', 'deleteWordBackward', 'deleteWordForward']);
+const TAP_GAP = 30; // ms
 const BLOCKED = '[role="dialog"], dialog, [aria-modal="true"], [role="search"]';
 const MIRRORED = ['direction', 'fontFamily', 'fontSize', 'fontWeight', 'fontStyle', 'fontVariant', 'lineHeight', 'letterSpacing', 'textTransform', 'textIndent', 'textAlign', 'tabSize', 'paddingTop', 'paddingRight', 'paddingBottom', 'paddingLeft', 'borderTopWidth', 'borderRightWidth', 'borderBottomWidth', 'borderLeftWidth'];
 const ICON = '<svg viewBox="0 0 24 24" fill="currentColor"><ellipse cx="12" cy="16.5" rx="5" ry="4"/><circle cx="5.5" cy="11" r="2.2"/><circle cx="9.5" cy="6.5" r="2.2"/><circle cx="14.5" cy="6.5" r="2.2"/><circle cx="18.5" cy="11" r="2.2"/></svg>';
@@ -157,7 +158,7 @@ export function setup(ctx) {
 
   const removeStyle = ctx.dom.addStyle(CSS);
   let host = null, imgs = [], mirror = null, editor = null, tab = null;
-  let raf = 0, soon = 0, resetTimer = 0, paw = 0, positioned = false;
+  let raf = 0, soon = 0, resetTimer = 0, paw = 0, lastTap = 0, positioned = false;
 
   function setPose(i) { imgs.forEach((im, n) => im.classList.toggle('pp-on', n === i)); }
   function applyFrames() {
@@ -254,6 +255,11 @@ export function setup(ctx) {
 
   function tap() {
     if (!imgs.length || !settings.enabled) return;
+    // Some keyboards fire several input events for one key. Count them as one tap,
+    // otherwise the paw flips twice and looks stuck on the same side.
+    const now = performance.now();
+    if (now - lastTap < TAP_GAP) return;
+    lastTap = now;
     paw = 1 - paw;
     setPose(paw + 1);
     clearTimeout(resetTimer);
@@ -266,6 +272,8 @@ export function setup(ctx) {
     schedule();
     const t = e.inputType || '';
     if (t === 'insertFromPaste' || t === 'insertFromDrop') return;
+    // Removed-then-reinserted composition text: only the reinsert counts.
+    if (t === 'deleteCompositionText') return;
     tap();
     if (!t || TYPING_INPUT.has(t)) player.play();
   }
