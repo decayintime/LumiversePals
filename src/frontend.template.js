@@ -2,7 +2,7 @@
  * Puppy's Pals for Lumiverse
  * A Lumiverse (Spindle) port of "Puppy's Pals: JanitorAI Chat Pets" by Puppywastaken
  * Original project: https://github.com/PuppyWasTaken/Puppys-JanitorAI-Chat-Pets
- * Licensed GPL-3.0 like the original. Lumiverse port by Reseraphs.
+ * Licensed GPL-3.0 like the original. Lumiverse port by Decayintime.
  * Pet art: AI generated (see original README). Sounds: CC0 from Freesound (see SOUND-CREDITS.md).
  */
 const SKINS = __SKINS__;
@@ -11,7 +11,7 @@ const SOUNDS = __SOUNDS__;
 const STORE_KEY = 'puppys_pals_lumiverse_settings_v1';
 const DEFAULTS = { enabled: true, skin: 'classic', size: 64, gap: 4, soundEnabled: false, sound: SOUNDS[0].id, volume: 50 };
 const TYPING_INPUT = new Set(['insertText', 'insertCompositionText', 'insertReplacementText', 'insertLineBreak', 'deleteContentBackward', 'deleteContentForward', 'deleteWordBackward', 'deleteWordForward']);
-const TAP_GAP = 30; // ms
+const PAW_TIME = 110, REST_AFTER = 220; // ms
 const BLOCKED = '[role="dialog"], dialog, [aria-modal="true"], [role="search"]';
 const MIRRORED = ['direction', 'fontFamily', 'fontSize', 'fontWeight', 'fontStyle', 'fontVariant', 'lineHeight', 'letterSpacing', 'textTransform', 'textIndent', 'textAlign', 'tabSize', 'paddingTop', 'paddingRight', 'paddingBottom', 'paddingLeft', 'borderTopWidth', 'borderRightWidth', 'borderBottomWidth', 'borderLeftWidth'];
 const ICON = '<svg viewBox="0 0 24 24" fill="currentColor"><ellipse cx="12" cy="16.5" rx="5" ry="4"/><circle cx="5.5" cy="11" r="2.2"/><circle cx="9.5" cy="6.5" r="2.2"/><circle cx="14.5" cy="6.5" r="2.2"/><circle cx="18.5" cy="11" r="2.2"/></svg>';
@@ -158,7 +158,7 @@ export function setup(ctx) {
 
   const removeStyle = ctx.dom.addStyle(CSS);
   let host = null, imgs = [], mirror = null, editor = null, tab = null;
-  let raf = 0, soon = 0, resetTimer = 0, paw = 0, lastTap = 0, positioned = false;
+  let raf = 0, soon = 0, paws = 0, paw = 0, lastKey = 0, lastFlip = 0, positioned = false;
 
   function setPose(i) { imgs.forEach((im, n) => im.classList.toggle('pp-on', n === i)); }
   function applyFrames() {
@@ -253,17 +253,25 @@ export function setup(ctx) {
   const schedule = () => { if (!raf) raf = requestAnimationFrame(update); };
   const scheduleSoon = () => { clearTimeout(soon); soon = setTimeout(schedule, 200); };
 
-  function tap() {
-    if (!imgs.length || !settings.enabled) return;
-    // Some keyboards fire several input events for one key. Count them as one tap,
-    // otherwise the paw flips twice and looks stuck on the same side.
-    const now = performance.now();
-    if (now - lastTap < TAP_GAP) return;
-    lastTap = now;
+  // The paws run on their own clock: typing only keeps them going. So it makes no
+  // difference how many input events a keyboard sends, or how they are spaced.
+  function flip(now) {
+    lastFlip = now;
     paw = 1 - paw;
     setPose(paw + 1);
-    clearTimeout(resetTimer);
-    resetTimer = setTimeout(() => setPose(0), 140);
+  }
+  function step() {
+    const now = performance.now();
+    if (now - lastKey > REST_AFTER) { paws = 0; setPose(0); return; }
+    if (now - lastFlip >= PAW_TIME) flip(now);
+    paws = requestAnimationFrame(step);
+  }
+  function tap() {
+    if (!imgs.length || !settings.enabled) return;
+    lastKey = performance.now();
+    if (paws) return;
+    flip(lastKey);
+    paws = requestAnimationFrame(step);
   }
   // Phone keyboards send "composing" input for almost every key, so (unlike the
   // desktop original) we animate on every real typing input, composing or not.
@@ -447,7 +455,7 @@ export function setup(ctx) {
     document.createTextNode("Puppy's Pals was created by Puppywastaken as a JanitorAI extension: "),
     link('https://github.com/PuppyWasTaken/Puppys-JanitorAI-Chat-Pets', 'original project'),
     document.createTextNode('. Lumiverse port by '),
-    link('https://github.com/Reseraphs', 'Reseraphs'),
+    link('https://github.com/Decayintime', 'Decayintime'),
     document.createTextNode('. GPL-3.0. Typing sounds are CC0 from Freesound. Pet art is AI generated.')
   ]);
   tab.root.append(el('div', { class: 'pp-panel' }, [
@@ -474,7 +482,7 @@ export function setup(ctx) {
     observer.disconnect();
     clearInterval(poll);
     if (unsubComposer) unsubComposer();
-    cancelAnimationFrame(raf); clearTimeout(soon); clearTimeout(resetTimer);
+    cancelAnimationFrame(raf); clearTimeout(soon); cancelAnimationFrame(paws);
     player.stop();
     clearTimeout(armDelete);
     if (host) host.remove();
